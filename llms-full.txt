@@ -1,0 +1,1785 @@
+# Fun Harness Documentation — Full Text
+> Independent documentation practice project; not official vendor documentation.
+
+
+---
+
+# Source file: README.md
+
+# Fun Harness Documentation
+
+> Independent documentation practice project. This is not official Fun Harness documentation.
+
+Fun Harness is described by its public site as a proactive agent for a workspace. It accepts requests from GitHub, Feishu, or a local conversation, organizes each request into an isolated ticket, and returns the result to the place where the request originated.
+
+This documentation set explains the product's public behavior, gives task-based usage guidance, and provides templates for writing and validating future documentation. It is written for two readers at once: people who need to complete a task and AI systems that need to retrieve accurate, self-contained information.
+
+## Documentation status
+
+- **Reference draft:** 0.1
+- **Last updated:** 2026-12-14
+- **Product version:** not published on the public site
+- **Primary source:** the public Fun Harness website
+- **Validation status:** public claims are sourced; first-run configuration and platform-specific installation details still require hands-on validation
+
+## Start here
+
+| If you need to... | Read |
+| --- | --- |
+| Understand what Fun Harness is | [Product overview](docs/01-product-overview.md) |
+| Learn the core terms | [Core concepts](docs/02-core-concepts.md) |
+| Complete a first task | [Quick start](docs/03-quick-start.md) |
+| Understand the request-to-delivery flow | [Workflow](docs/04-workflow.md) |
+| Find a control or status indicator | [Interface guide](docs/05-interface-guide.md) |
+| Configure safe boundaries for proactive work | [Policy and approval](docs/06-policy-and-approval.md) |
+| Check whether documentation is ready to publish | [Verification and acceptance](docs/07-verification-and-acceptance.md) |
+| Resolve a common problem | [FAQ and troubleshooting](docs/08-faq-and-troubleshooting.md) |
+| Look up terminology | [Glossary](docs/09-glossary.md) |
+| Check sources, dates, and claim status | [Sources and version notes](docs/10-sources-and-version-notes.md) |
+
+## Templates
+
+- [Request template](templates/request-template.md)
+- [Ticket summary template](templates/ticket-summary-template.md)
+- [Documentation verification checklist](templates/documentation-verification-checklist.md)
+
+## Machine-readable layer
+
+- [`llms.txt`](llms.txt): compact documentation index for AI tools
+- [`llms-full.txt`](llms-full.txt): concatenated documentation text for retrieval and citation
+
+## Scope and evidence policy
+
+This draft uses three claim labels:
+
+- **Verified:** stated on the public Fun Harness website or directly visible in its published screenshots.
+- **Inferred:** a reasonable explanation derived from verified behavior, but not explicitly documented by the vendor.
+- **To validate:** plausible documentation that must be checked against the running product before publication.
+
+The labels are intentional. They prevent a practice draft from turning assumptions into product facts.
+
+## Sources
+
+- Fun Harness public website: <https://u482785-pyaqmtiw3lgrubmu92dnyjdmf4ptbwol-l8z4-5e9eca93.weste.seetacloud.com:8443/#philosophy>
+- Learn Harness Engineering: <https://walkinglabs.github.io/learn-harness-engineering/en/>
+- DeepSeek Harness repository: <https://github.com/deepseek-ai/deepseek-harness>
+
+The structure is inspired by Learn Harness Engineering, but the wording, task flow, templates, and acceptance checks are written for Fun Harness.
+
+
+---
+
+# Source file: docs/01-product-overview.md
+
+# Product overview
+
+## What Fun Harness is
+
+Fun Harness is a workspace-oriented agent that receives requests from connected sources, turns each request into an isolated ticket, works in a dedicated session and directory, and returns the result to the original request location.
+
+The public site summarizes the product as a “proactive agent for your workspace” and emphasizes local-first operation, limited notifications, and parallel tickets.
+
+**Claim status:** Verified for positioning and request flow. The exact meaning of “local-first” requires further validation; see [Data and privacy](#data-and-privacy).
+
+## Who it is for
+
+Fun Harness is designed for people who want to:
+
+- submit requests without moving between multiple tools;
+- run several independent requirements in parallel;
+- keep each ticket's context and working directory separate;
+- reduce status-checking and unnecessary notifications;
+- review proactive work before it is executed;
+- receive results in the GitHub, Feishu, or local conversation where the request began.
+
+This audience description is **inferred** from the public workflow and attention model.
+
+## When to use Fun Harness
+
+Use Fun Harness when a request has these properties:
+
+1. It can be expressed as a concrete task.
+2. It belongs to a workspace or project.
+3. It can be worked on in an isolated session and directory.
+4. Its result can be reviewed as a pull request, comment, message, or local report.
+5. Any required human decision can be reduced to one clear question.
+
+Examples:
+
+- investigate and fix a repository issue;
+- prepare a pull request from an approved requirement;
+- summarize or continue a Feishu request;
+- perform a local workspace task with a reviewable output.
+
+These examples are **inferred** from the documented sources and delivery behavior.
+
+## When not to use it
+
+Fun Harness should not be treated as a substitute for explicit human approval when:
+
+- a task changes production infrastructure;
+- a task sends external messages;
+- a task deletes or overwrites important data;
+- the design direction is unresolved;
+- the request comes from a person or source that policy does not allow;
+- the work cannot be reviewed before it has real-world impact.
+
+The public site states that Fun Harness works only when explicitly requested or allowed by team rules. It also states that unresolved decisions should stop the work rather than become facts.
+
+## How it works at a glance
+
+```mermaid
+flowchart TD
+    A["Request arrives<br/>GitHub / Feishu / local conversation"] --> B{"Policy check<br/>Allowed person and action?"}
+    B -->|No| C["Do not start"]
+    B -->|Yes| D{"Requested or proactive?"}
+    D -->|Requested| E["Open ticket<br/>isolated session + directory"]
+    D -->|Proactive| F["Record proposed work"]
+    F --> G{"Human reviews"}
+    G -->|Approved| E
+    G -->|Not approved| C
+    E --> H["Work until reviewable"]
+    H --> I{"Human decision needed?"}
+    I -->|Yes| J["Ask one clear question"]
+    J --> H
+    I -->|No| K["Return result to original location"]
+```
+
+**Claim status:** The components are verified. The exact decision order is **inferred** from the public description.
+
+## Core properties
+
+| Property | Public description | Documentation consequence |
+| --- | --- | --- |
+| Workspace-oriented | The agent works for one workspace at a time in the public description. | State the workspace context in every task. |
+| Multi-source input | Requests can arrive through GitHub, Feishu, or local conversation. | Explain where results will be returned. |
+| Ticket isolation | Each ticket has its own session, directory, context, and inputs. | Do not assume tickets share mutable state. |
+| Parallel requirements | Multiple requirements can become separate tickets and proceed in parallel. | Keep requirements independently understandable. |
+| Attention-aware communication | Confirm once, stay quiet during work, and report results, decisions, or blockers. | Avoid documenting notification behavior as continuous streaming. |
+| Policy-gated action | Team policy decides who may initiate work and what actions are allowed. | Document policy before proactive or high-impact work. |
+| Reviewable stopping point | Local work continues until it is reviewable; design decisions trigger a clear question. | Define what “reviewable” means for each task. |
+
+## Supported platforms
+
+The public download page lists:
+
+| Platform | Package type | Architecture or requirement |
+| --- | --- | --- |
+| Windows | Installer | Windows 10/11, x64 |
+| macOS | Desktop application | macOS 12+, Apple silicon or Intel |
+| Linux | AppImage or deb | x64 |
+
+**Claim status:** Verified.
+
+The public site does not publish detailed hardware requirements, dependency versions, checksum files, or upgrade instructions.
+
+## Data and privacy
+
+The public site describes Fun Harness as “local-first” and states that data stays on the device.
+
+This documentation does not independently verify:
+
+- which data is sent to model providers;
+- whether GitHub or Feishu connectors store tokens locally;
+- what telemetry is collected;
+- how logs, caches, and ticket directories are retained or deleted;
+- whether offline operation is supported.
+
+Before publishing privacy-sensitive guidance, validate these points with the product owner or the running application.
+
+## Limitations of the current public information
+
+The public website is a product overview, not a complete administrator or developer guide. It does not document:
+
+- first-run account or connector setup;
+- exact permission scopes for GitHub or Feishu;
+- API endpoints or authentication flows;
+- plugin development;
+- environment variables or configuration files;
+- enterprise policy administration;
+- backup, restore, or uninstall procedures;
+- a numbered product release.
+
+Sections that depend on these details are marked **To validate** rather than guessed.
+
+## Related pages
+
+- [Core concepts](02-core-concepts.md)
+- [Quick start](03-quick-start.md)
+- [Workflow](04-workflow.md)
+- [Sources and version notes](10-sources-and-version-notes.md)
+
+
+---
+
+# Source file: docs/02-core-concepts.md
+
+# Core concepts
+
+This page defines the terms used throughout the documentation. Where the public site does not provide a formal definition, the entry is marked as an operational explanation.
+
+## Concept map
+
+| Term | Meaning in this documentation | Status |
+| --- | --- | --- |
+| Workspace | The project context in which Fun Harness receives and organizes requests. | Inferred |
+| Source | A place where a request can originate: GitHub, Feishu, or local conversation. | Verified |
+| Request | A user-initiated requirement delivered through an allowed source. | Inferred |
+| Ticket | The unit of work created from a request, with its own session, directory, context, and inputs. | Verified |
+| Session | The conversation and execution context associated with a ticket. | Verified |
+| Directory | The isolated working location associated with a ticket. | Verified |
+| Policy | Team-written rules that determine who may initiate work and what actions are allowed. | Verified |
+| Proactive work | Work that Fun Harness proposes without a direct request; by default it is recorded but not executed until reviewed. | Verified |
+| Attention model | The communication rule that Fun Harness confirms once, stays quiet during work, and appears for results, decisions, or blockers. | Verified |
+| Delivery | Returning a result to the request's original location, such as a pull request, comment, or message. | Verified |
+| Causal line | A visual connection between related messages in a conversation. | Verified |
+| Embedded session card | An expandable card that exposes a session's conversation, trace, context, execution, and other views without leaving the current conversation. | Verified |
+
+## Workspace
+
+A workspace is the boundary around a body of work. The public site says that Fun Harness works for a workspace and that multiple projects can proceed within it.
+
+For task writing, treat the workspace as the first piece of context a reader needs. A useful request identifies:
+
+- the repository, project, or local working area;
+- the desired outcome;
+- the constraints that must not be violated;
+- the evidence that will show the task is complete.
+
+The public site does not define whether a workspace maps one-to-one to a repository, folder, or organization. **To validate.**
+
+## Source
+
+A source is where a request enters the system. The public site lists three sources:
+
+- GitHub issue;
+- GitHub pull request comment;
+- Feishu message;
+- local conversation.
+
+GitHub issue and pull request comment are grouped under GitHub in the site's source label.
+
+A source matters because it also determines where the result is returned. Documentation should tell the reader where to look after the work finishes.
+
+## Ticket
+
+A ticket is the main unit of isolation and traceability. The public site states that each ticket has:
+
+- an independent session;
+- an independent directory;
+- its own context;
+- its own inputs.
+
+Do not describe tickets as sharing one long conversation. The documented model is the opposite: each ticket can run for a long time without interrupting other work.
+
+## Session and directory
+
+These are related but not interchangeable:
+
+- **Session** refers to the conversational and execution context.
+- **Directory** refers to the filesystem working area.
+
+A task can require both. For example, a code change needs a directory, while a question or decision may need only a session.
+
+The public site does not document how directories are named, where they are stored, or how they are cleaned up. **To validate.**
+
+## Policy
+
+Policy is the permission layer. It answers two questions:
+
+1. Who is allowed to initiate work?
+2. What is the agent allowed to do?
+
+The public site states that Fun Harness accepts only requests directly addressed to it from allowed people. It also states that proactive work is recorded by default and executed only after review.
+
+A policy should therefore distinguish:
+
+- allowed initiators;
+- allowed sources;
+- read-only actions;
+- editable files or systems;
+- actions that require explicit approval;
+- actions that are forbidden;
+- stop conditions.
+
+See [Policy and approval](06-policy-and-approval.md) for an illustrative policy template.
+
+## Proactive work
+
+Proactive work is a proposal generated without a direct user request.
+
+The documented default is:
+
+1. Fun Harness records what it would do.
+2. A human reviews the proposal.
+3. Execution is enabled only after approval.
+
+This is not the same as unrestricted autonomous execution. Documentation should not describe proactive work as “always on” unless the current product and policy have been validated.
+
+## Attention model
+
+Fun Harness uses an attention-aware communication pattern:
+
+- confirm once and explain what will be done;
+- remain quiet during execution;
+- appear when there is a result;
+- appear when a decision is needed;
+- appear when work is blocked.
+
+This model affects documentation style. A task guide should not promise a continuous stream of progress messages. It should tell the reader where to inspect progress when needed.
+
+## Delivery
+
+Delivery means returning the result to the original request location. Examples include:
+
+- a pull request;
+- a comment on a request;
+- a message in the source conversation;
+- a local report.
+
+The public site does not define a universal delivery format. Each task should state its expected deliverable.
+
+## Causal line
+
+A causal line is a visual link between related messages. The public site describes lines that connect:
+
+- a question to its answer;
+- an acknowledgment (“已接单”) to the report that closes it;
+- a report to the acknowledgments it covers.
+
+The line appears on hover or click and can be pinned by clicking a message. It uses the session's color hue.
+
+Document causal lines as a navigation and traceability aid, not as a separate messaging channel.
+
+## Embedded session card
+
+The embedded session card expands inside the current conversation. The public site says it can contain:
+
+- conversation;
+- trace;
+- context;
+- execution;
+- formation/team view (“编队”).
+
+The card opens from the avatar or status pill beside a message. It closes with the close button, the Escape key, or by clicking the message again. Double-clicking a sidebar avatar opens the same card.
+
+The public site does not define the “编队” view in detail. **To validate.**
+
+## Related pages
+
+- [Product overview](01-product-overview.md)
+- [Workflow](04-workflow.md)
+- [Interface guide](05-interface-guide.md)
+- [Glossary](09-glossary.md)
+
+
+---
+
+# Source file: docs/03-quick-start.md
+
+# Quick start
+
+## Goal
+
+By the end of this guide, you should be able to submit one concrete request, identify its ticket, inspect its execution, and find the returned result.
+
+## Before you start
+
+Confirm the following:
+
+- Your device matches a published platform: Windows 10/11 x64, macOS 12+ on Apple silicon or Intel, or Linux x64.
+- You have access to the GitHub repository, Feishu conversation, or local workspace you want to use.
+- You can state the task in one or two sentences.
+- You know what a successful result should look like.
+
+The public site confirms platform support and download locations. It does not document first-run account setup, connector permissions, or offline behavior. Those steps are marked **To validate**.
+
+## 1. Download the package for your platform
+
+Use the download links published on the Fun Harness website.
+
+| Platform | Download |
+| --- | --- |
+| Windows 10/11 x64 | [Installer](https://u482785-pyaqmtiw3lgrubmu92dnyjdmf4ptbwol-l8z4-5e9eca93.weste.seetacloud.com:8443/download/windows) |
+| macOS Apple silicon | [macOS package](https://u482785-pyaqmtiw3lgrubmu92dnyjdmf4ptbwol-l8z4-5e9eca93.weste.seetacloud.com:8443/download/macos) |
+| macOS Intel | [Intel package](https://u482785-pyaqmtiw3lgrubmu92dnyjdmf4ptbwol-l8z4-5e9eca93.weste.seetacloud.com:8443/download/macos-intel) |
+| Linux x64 | [AppImage](https://u482785-pyaqmtiw3lgrubmu92dnyjdmf4ptbwol-l8z4-5e9eca93.weste.seetacloud.com:8443/download/linux-appimage) or [deb](https://u482785-pyaqmtiw3lgrubmu92dnyjdmf4ptbwol-l8z4-5e9eca93.weste.seetacloud.com:8443/download/linux-deb) |
+
+**Expected result:** a package downloads for the selected platform.
+
+**If this does not happen:** confirm the architecture and operating system version. Do not substitute a package built for another architecture.
+
+## 2. Install and launch Fun Harness
+
+**To validate:** Follow the installation flow provided by the downloaded package and launch the application.
+
+The public site shows the running client but does not publish platform-specific installation screenshots or first-run settings. Before publishing this guide, record the actual steps for at least one target platform.
+
+**Expected result:** the Fun Harness client opens and displays a conversation area, a session sidebar, and an input area.
+
+## 3. Select or establish the workspace context
+
+**To validate:** Identify how the current product lets you choose a repository, project, or local working directory.
+
+The public site says that Fun Harness works for a workspace, but it does not document the setup controls. Do not invent menu names. Record the exact labels after testing.
+
+**Expected result:** you can identify which workspace the next request will affect.
+
+**Why this matters:** a request without a clear workspace can produce work in the wrong context or require an unnecessary clarification.
+
+## 4. Connect or choose a request source
+
+Fun Harness publicly supports requests from:
+
+- GitHub;
+- Feishu;
+- local conversation.
+
+**To validate:** Use the product's current setup flow to enable one source. Record:
+
+- the exact UI labels;
+- required permissions;
+- how to confirm the connection succeeded;
+- how to disconnect or revoke access.
+
+**Expected result:** you can submit a request through the selected source.
+
+**If this does not happen:** check that the request is addressed directly to Fun Harness and that the sender is allowed by the active policy.
+
+## 5. Submit one concrete request
+
+Use a request that contains four elements:
+
+1. **Context:** the workspace, repository, or relevant location.
+2. **Outcome:** what should be true when the task is complete.
+3. **Constraints:** what must not change.
+4. **Evidence:** how the result should be checked.
+
+Example:
+
+> In the documentation repository, update the Quick Start so that each step includes an expected result. Do not change product claims. Verify that every step has an action, an expected result, and a recovery note.
+
+This example is author-created, not an official Fun Harness template.
+
+**Expected result:** Fun Harness acknowledges the request once and indicates that it has accepted the ticket.
+
+The public site describes the acknowledgment as “已接单.”
+
+## 6. Review the acknowledgment and any approval request
+
+Read the acknowledgment to confirm that Fun Harness understood:
+
+- the task;
+- the workspace;
+- the intended output.
+
+If the work is proactive rather than directly requested, the documented default is to record the proposed work first. Review it before allowing execution.
+
+**Expected result:** you can tell whether the agent is about to do the right thing.
+
+**If the understanding is wrong:** correct the scope before work proceeds. Do not rely on a later report to repair an incorrect task definition.
+
+## 7. Inspect the ticket when needed
+
+Open the embedded session card from the message avatar or status pill. The public site says the card can show:
+
+- conversation;
+- trace;
+- context;
+- execution;
+- formation/team view.
+
+In the execution view, entries can be filtered by:
+
+- files;
+- commands;
+- images;
+- tools.
+
+**Expected result:** you can inspect what the ticket is doing without leaving the current conversation.
+
+**Attention note:** Fun Harness is designed to stay quiet during work. A lack of progress messages is not, by itself, evidence that the ticket has stopped.
+
+## 8. Find the result in the original location
+
+When the work is reviewable, Fun Harness returns the result to the place where the request originated. The public site gives these examples:
+
+- a pull request;
+- a comment;
+- a message.
+
+**Expected result:** the result is available in the original source and the session status changes from running to a report or idle state.
+
+If the result requires a human decision, the documented behavior is to ask one clear question and stop at that decision point.
+
+## 9. Verify before accepting
+
+Use the task's own evidence requirements. For a documentation task, check:
+
+- every claim has a source or validation note;
+- all links resolve;
+- terminology is consistent;
+- a new reader can complete the task without hidden knowledge;
+- the result matches the requested scope;
+- unresolved limitations are stated explicitly.
+
+See [Verification and acceptance](07-verification-and-acceptance.md).
+
+## Common first-run problems
+
+| Problem | What to check |
+| --- | --- |
+| The request is not accepted | Is it addressed to Fun Harness? Is the sender allowed by policy? |
+| Nothing appears to happen | Inspect the session status and open the embedded card. |
+| The agent asks a question | Answer the single decision point; the work may be paused until then. |
+| Proactive work does not execute | Review the recorded proposal; execution is approval-gated by default. |
+| The result is not in the expected place | Return to the original request source and look for the report, comment, or pull request. |
+
+## Validation record
+
+Before publishing this Quick Start as tested documentation, fill in the following table.
+
+| Item | Validated value |
+| --- | --- |
+| Product version | To validate |
+| Platform and architecture | To validate |
+| Installation steps | To validate |
+| Workspace selection labels | To validate |
+| Connector setup labels | To validate |
+| Required permissions | To validate |
+| First successful request | To validate |
+| Result location | To validate |
+| Tester and date | To validate |
+
+
+---
+
+# Source file: docs/04-workflow.md
+
+# Workflow
+
+## Purpose
+
+This page explains how a request moves from arrival to delivery. It separates the verified public behavior from implementation details that the public site does not expose.
+
+## End-to-end flow
+
+```mermaid
+flowchart TD
+    A["Request arrives<br/>GitHub / Feishu / local conversation"] --> B{"Directly addressed to Fun Harness<br/>and sender allowed?"}
+    B -->|No| X["No ticket starts"]
+    B -->|Yes| C{"Policy allows the action?"}
+    C -->|No| X
+    C -->|Yes| D{"Direct request or proactive work?"}
+    D -->|Direct request| E["Open ticket"]
+    D -->|Proactive work| F["Record proposed work"]
+    F --> G{"Human approves?"}
+    G -->|No| X
+    G -->|Yes| E
+    E --> H["Create isolated session and directory"]
+    H --> I["Load ticket context and inputs"]
+    I --> J["Work until reviewable"]
+    J --> K{"Human decision needed?"}
+    K -->|Yes| L["Ask one clear question"]
+    L --> M["Wait for decision"]
+    M --> J
+    K -->|No| N["Verify result"]
+    N --> O{"Result passes?"}
+    O -->|No| J
+    O -->|Yes| P["Return result to original location"]
+```
+
+**Claim status:** Request sources, policy gating, ticket isolation, proactive review, single-question stopping, and return-to-origin delivery are verified. The exact ordering of verification and delivery is **inferred**.
+
+## Stage 1: Request arrival
+
+A request can arrive through:
+
+- a GitHub issue;
+- a pull request comment;
+- a Feishu message;
+- a local conversation.
+
+The public site says Fun Harness accepts only requests that directly address it and come from allowed people.
+
+### Documentation requirement
+
+Every request example should show:
+
+- where the request is made;
+- who is allowed to make it;
+- what information the request must contain;
+- where the result will be returned.
+
+## Stage 2: Policy judgment
+
+Policy determines whether the request may start and what the agent may do.
+
+The public site identifies two policy dimensions:
+
+1. **Initiator:** who may start work.
+2. **Action:** what work is allowed.
+
+Proactive work has an additional rule: by default, Fun Harness records what it would do and waits for review before execution.
+
+### Documentation requirement
+
+Do not write “Fun Harness can do X” without stating the policy condition. Prefer:
+
+> If policy allows read-only repository changes, Fun Harness can prepare a documentation update for review.
+
+Avoid:
+
+> Fun Harness can automatically change any repository.
+
+## Stage 3: Ticket creation
+
+Each ticket receives:
+
+- an independent session;
+- an independent directory;
+- its own context;
+- its own inputs.
+
+This isolation allows multiple tickets to proceed without sharing one long conversation.
+
+### Documentation requirement
+
+Explain isolation in user terms:
+
+> Each request becomes a separate ticket. You can inspect or continue one ticket without rewriting the context of another.
+
+Do not claim that tickets share memory, files, or execution state unless that behavior has been verified.
+
+## Stage 4: Execution
+
+The ticket works in its own session and directory. The public interface exposes execution entries that can be filtered by type:
+
+- files;
+- commands;
+- images;
+- tools.
+
+Fun Harness is designed to remain quiet during execution. It confirms once and reports when there is a result, a decision, or a blocker.
+
+### Documentation requirement
+
+Tell readers where to inspect progress instead of promising continuous chat updates.
+
+## Stage 5: Decision points
+
+When work requires human direction, Fun Harness should stop with one clear question.
+
+A good decision question has:
+
+- one decision target;
+- enough context to answer;
+- a visible consequence for each option;
+- no hidden bundle of unrelated decisions.
+
+Example:
+
+> Should the new Quick Start target first-time users only, or also include administrator setup? I will use the answer to set the page's audience and prerequisites.
+
+This example is author-created.
+
+### Anti-pattern
+
+Avoid questions such as:
+
+> What should I do?
+
+or
+
+> Please review everything and tell me all the changes you want.
+
+These do not identify a single decision and shift unnecessary work back to the user.
+
+## Stage 6: Reviewable output
+
+The public philosophy says local changes should continue until they are reviewable. When design direction is needed, the agent should stop rather than turn an unresolved decision into a fact.
+
+“Reviewable” should be defined per task. Examples:
+
+| Task type | Reviewable output |
+| --- | --- |
+| Code change | A diff plus tests or reproduction evidence |
+| Documentation change | A draft plus source links and open questions |
+| Investigation | Findings, evidence, and a recommended next step |
+| External communication | A proposed message that has not been sent |
+
+These examples are **inferred** and should be adapted to the team's policy.
+
+## Stage 7: Delivery
+
+The result returns to the original request location. The public site gives three examples:
+
+- pull request;
+- comment;
+- message.
+
+Delivery closes the loop only if the recipient can find the result and understand what happened next.
+
+### Documentation requirement
+
+Every task guide should answer:
+
+- Where will the result appear?
+- What will it contain?
+- What should the reader do next?
+- What happens if the result is incomplete?
+
+## State model for documentation
+
+The following state names are useful for writing and testing documentation. They are not claimed to be official internal Fun Harness state names.
+
+| State | Meaning | Expected user action |
+| --- | --- | --- |
+| Received | The request has arrived. | Wait for policy judgment or acknowledgment. |
+| Proposed | Proactive work has been recorded. | Review and approve or reject. |
+| Running | The ticket is executing. | Inspect only if needed. |
+| Waiting for user | A decision or input is required. | Answer the single question. |
+| Report ready | A result is available. | Review the result in the original source. |
+| Idle | No active work is shown. | Start a new request or inspect history. |
+
+The public interface visibly uses four status markers: running, unread report, waiting for user, and idle. “Received” and “Proposed” are documentation states added to make the workflow explainable.
+
+## Failure and recovery paths
+
+| Condition | Documented or recommended response |
+| --- | --- |
+| Request from a disallowed person | Do not start; policy is the boundary. |
+| Action not allowed by policy | Do not start or stop before the action. |
+| Proactive proposal not approved | Do not execute. |
+| Missing context | Ask one concrete question. |
+| Design direction unresolved | Stop with a clear decision question. |
+| Result fails verification | Revise within scope or report the blocker. |
+| Result cannot be returned to the source | Report the delivery failure; do not claim completion. |
+
+Only the policy, proactive review, and single-question behaviors are directly verified. Verification and delivery-failure handling are recommended documentation practices.
+
+## Related pages
+
+- [Policy and approval](06-policy-and-approval.md)
+- [Interface guide](05-interface-guide.md)
+- [Verification and acceptance](07-verification-and-acceptance.md)
+
+
+---
+
+# Source file: docs/05-interface-guide.md
+
+# Interface guide
+
+## Scope
+
+This guide describes the interface elements visible in the public Fun Harness website and its published screenshots. Menu names, settings screens, and platform-specific controls that are not shown publicly are marked **To validate**.
+
+## Main layout
+
+The public client screenshot shows three main areas:
+
+1. **Session sidebar** on the left;
+2. **Conversation area** in the center;
+3. **Input area** at the bottom.
+
+The sidebar can collapse into an avatar strip. Each session is represented by an animated avatar.
+
+**Claim status:** Verified from the public screenshot and interface description.
+
+## Session status markers
+
+The public site shows four status markers:
+
+| Marker | Meaning | What to do |
+| --- | --- | --- |
+| Running | The session is executing. | Inspect only if needed; Fun Harness is designed to stay quiet during work. |
+| Unread report | A result is available and has not been opened. | Open the report or session card. |
+| Waiting for user | The agent needs a decision or input. | Answer the single question. |
+| Idle | No active work is indicated. | Start a new request or inspect history. |
+
+The public description also distinguishes visual treatments:
+
+- a running session has a moving light around the avatar;
+- the running avatar wears a hat marked “Fun”;
+- the Superagent avatar is a sphere without a hat;
+- unread report and waiting-for-user states use a dot;
+- idle sessions have no additional marker.
+
+These visual details are verified from the public page, but their exact accessibility labels are **To validate**.
+
+## Conversation area
+
+The conversation area contains requests, acknowledgments, reports, and questions.
+
+The public site describes a typical sequence:
+
+1. a request arrives;
+2. Fun Harness replies with an acknowledgment such as “已接单”;
+3. work proceeds without intermediate broadcasts;
+4. a report returns when there is a result, decision, or blocker.
+
+### Good documentation practice
+
+When describing the conversation area, distinguish:
+
+- **request:** what the user asked;
+- **acknowledgment:** what the agent understood and intends to do;
+- **report:** what was done and what happens next;
+- **question:** the single decision currently blocking progress.
+
+These labels are explanatory, not claimed to be official UI labels.
+
+## Embedded session card
+
+### Open the card
+
+The public site documents these entry points:
+
+- click the avatar beside a message;
+- click the status pill beside a message;
+- double-click a sidebar avatar.
+
+### Card contents
+
+The public screenshot and description show:
+
+- session title;
+- usage for the current run;
+- conversation view;
+- trace view;
+- context view;
+- execution view;
+- formation/team view (“编队”).
+
+The public site does not define the “编队” view in detail. **To validate.**
+
+### Close the card
+
+Use any of the documented methods:
+
+- click the close button;
+- press Escape;
+- click the message again.
+
+### Why it matters
+
+The embedded card lets the user inspect execution without leaving the current conversation. This supports the product's attention model: detailed information is available on demand rather than pushed continuously.
+
+## Execution view
+
+The execution view presents each step as an inspectable card. The public site says entries can be filtered by:
+
+| Filter | Expected content |
+| --- | --- |
+| Files | File reads, changes, or outputs |
+| Commands | Terminal commands and their output |
+| Images | Image-related steps |
+| Tools | Tool calls and results |
+
+The exact filter labels and available tool types may vary by version. **To validate** before publishing platform-specific instructions.
+
+### Documentation requirement
+
+When writing a troubleshooting or verification step, tell the reader which filter to use and what evidence to look for.
+
+Example:
+
+> Open the execution view, select **Commands**, and check whether the test command exited successfully. Record the command and its exit status.
+
+This is an author-created example.
+
+## Causal lines
+
+Causal lines connect related messages in the conversation.
+
+The public site describes connections between:
+
+- a question and its answer;
+- an acknowledgment and the report that closes it;
+- a report and the acknowledgments it covers.
+
+### Behavior
+
+- Hover over or click a message to reveal the connection.
+- Click a message to pin the line.
+- The line uses the session's color hue.
+- Multiple lines can remain distinguishable by color.
+
+### Documentation requirement
+
+Describe causal lines as a traceability aid. Do not imply that they create tasks, change policy, or replace the session card.
+
+## Input area
+
+The public screenshot shows a bottom input area for submitting requests.
+
+The public site does not document:
+
+- keyboard shortcuts;
+- slash commands;
+- attachments;
+- voice input;
+- draft persistence;
+- message editing.
+
+Do not add these features to the documentation without validation.
+
+## Hover and progressive disclosure
+
+The public interface uses progressive disclosure:
+
+- the sidebar collapses to avatars;
+- names and conclusions appear on hover;
+- execution details are available inside the session card;
+- causal lines appear when requested.
+
+This is consistent with the product's stated goal of reducing attention cost.
+
+## Accessibility and localization checks
+
+Before publishing a platform-specific interface guide, validate:
+
+- keyboard access to the session card;
+- visible focus states;
+- screen-reader labels for status markers;
+- color contrast for causal lines;
+- behavior at narrow window sizes;
+- consistency of Chinese and English labels;
+- whether status is communicated by text as well as color or animation.
+
+These checks are recommended documentation QA, not claims about current product support.
+
+## Related pages
+
+- [Core concepts](02-core-concepts.md)
+- [Quick start](03-quick-start.md)
+- [FAQ and troubleshooting](08-faq-and-troubleshooting.md)
+
+
+---
+
+# Source file: docs/06-policy-and-approval.md
+
+# Policy and approval
+
+## Why policy matters
+
+Fun Harness is designed to act only when a request is explicit or a team rule allows the action. Policy is therefore not an optional add-on; it is the boundary that makes proactive behavior safe and reviewable.
+
+The public site states that:
+
+- only requests directly addressed to Fun Harness from allowed people are accepted;
+- team policy determines who can initiate work and what can be done;
+- proactive work is recorded by default and executed only after review;
+- unresolved design decisions should stop the work rather than become facts.
+
+## Policy dimensions
+
+A useful policy answers six questions.
+
+| Dimension | Question | Example |
+| --- | --- | --- |
+| Initiators | Who may start work? | Repository maintainers |
+| Sources | Where may requests arrive? | GitHub issues and PR comments |
+| Read access | What may the agent inspect? | Repository files and public issue metadata |
+| Write access | What may the agent change? | Documentation files and test files |
+| Approval gates | What requires review before execution? | External messages, deploys, destructive actions |
+| Stop conditions | When must the agent ask and wait? | Ambiguous scope, missing access, unresolved design |
+
+These dimensions are author-created guidance based on the public policy model. They are not official Fun Harness configuration syntax.
+
+## Illustrative policy
+
+The following example shows how a team could express boundaries in natural language.
+
+```markdown
+# Workspace policy: documentation repository
+
+## Allowed initiators
+- Repository maintainers
+- Documentation contributors
+
+## Allowed sources
+- GitHub issues
+- Pull request comments
+- Local conversation
+
+## Allowed without additional approval
+- Read repository files
+- Propose documentation changes
+- Run local documentation checks
+- Prepare a pull request for review
+
+## Requires explicit approval before execution
+- Sending any external message
+- Deploying or publishing a site
+- Deleting files or history
+- Changing credentials or access permissions
+- Modifying production configuration
+
+## Forbidden
+- Accessing repositories outside this workspace
+- Using secrets in generated documentation
+- Treating an unapproved proposal as authorization
+
+## Proactive work
+- Record proposed work first
+- Do not execute until a human approves
+- Limit each proposal to one reviewable outcome
+
+## Stop conditions
+- The target audience is unclear
+- Two requirements conflict
+- A required permission is missing
+- A design decision would change product behavior
+```
+
+This policy is an example, not an official Fun Harness file format.
+
+## Direct request versus proactive work
+
+| Mode | Trigger | Default behavior | Human role |
+| --- | --- | --- | --- |
+| Direct request | An allowed person explicitly asks for work. | Start if policy allows the action. | Review the result. |
+| Proactive work | The agent identifies possible work without a direct request. | Record the proposal; do not execute yet. | Approve, revise, or reject. |
+
+This distinction should be visible in documentation. “Proactive” does not mean “unauthorized.”
+
+## Approval record
+
+For high-impact work, record enough information to make the approval auditable:
+
+- ticket or request identifier;
+- proposed action;
+- affected files or systems;
+- expected impact;
+- verification method;
+- approver;
+- approval date;
+- expiry or scope limit, if relevant.
+
+A short approval record is usually more useful than a long chat thread because it can be retrieved later.
+
+## Stop and ask
+
+Fun Harness's public philosophy says to stop according to impact: continue local changes until they are reviewable, then stop with a clear question when design direction is needed.
+
+A good stopping rule is:
+
+> Stop before an action that is difficult to reverse, outside the approved scope, or dependent on a decision the agent is not authorized to make.
+
+### Good question
+
+> The request could mean either a wording fix or a structural rewrite. Which scope should this ticket use? I will proceed with the wording fix only if that is the intended scope.
+
+### Poor question
+
+> What do you want me to do?
+
+The first question identifies one decision, provides context, and states the consequence. The second transfers the task definition back to the user.
+
+## Verification before delivery
+
+Approval does not replace verification. Before delivering proactive work, check:
+
+1. The executed action matches the approved proposal.
+2. The work stayed within policy.
+3. The result is reviewable.
+4. Evidence is recorded.
+5. Any remaining risk is stated.
+
+See [Verification and acceptance](07-verification-and-acceptance.md).
+
+## Related pages
+
+- [Workflow](04-workflow.md)
+- [Ticket summary template](../templates/ticket-summary-template.md)
+- [Sources and version notes](10-sources-and-version-notes.md)
+
+
+---
+
+# Source file: docs/07-verification-and-acceptance.md
+
+# Verification and acceptance
+
+## Purpose
+
+A documentation page is not complete because it reads well. It is complete when a reader can use it, its claims are supported, and its limitations are visible.
+
+This page defines a verification process for the Fun Harness documentation practice project. The process is inspired by harness engineering: make the expected behavior explicit, run a check, and record evidence.
+
+## Definition of done
+
+A page is ready to publish only when all of the following are true:
+
+- the target reader and task are stated;
+- every product claim is verified, inferred, or marked for validation;
+- the task can be completed from the page without hidden knowledge;
+- expected results and recovery paths are present;
+- terminology is consistent with the glossary;
+- links resolve;
+- screenshots or UI labels match the tested version;
+- an independent reviewer has checked the page;
+- source and version metadata are current.
+
+## Verification layers
+
+### 1. Claim verification
+
+For each substantive claim, record its source.
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| Fun Harness accepts GitHub, Feishu, and local requests. | Verified | Public website, “How it works” |
+| Each ticket has an independent session and directory. | Verified | Public website, “How it works” |
+| The current UI uses a specific settings menu. | To validate | Requires hands-on test |
+| Data never leaves the device. | Not established | Public marketing statement requires technical validation |
+
+Do not convert a marketing statement into a technical guarantee without evidence.
+
+### 2. Task verification
+
+Ask a reviewer to complete the task using only the page.
+
+Record:
+
+- start time;
+- point where the reviewer first hesitates;
+- incorrect action taken, if any;
+- time to completion;
+- whether the expected result matched reality;
+- missing recovery information.
+
+A page that requires the author to explain it verbally is not yet self-contained.
+
+### 3. Interface verification
+
+For every UI instruction, confirm:
+
+- the control exists in the tested version;
+- the label matches exactly;
+- the action produces the documented result;
+- the state change is visible;
+- the instruction works on the target platform;
+- the screenshot is current and contains no private data.
+
+### 4. Link verification
+
+Check:
+
+- internal links resolve to existing files;
+- anchors match headings;
+- external links open;
+- download links match the intended platform;
+- no link points to a local temporary path;
+- no link exposes credentials or private tokens.
+
+### 5. Terminology verification
+
+Check that the same concept uses the same term throughout the documentation.
+
+Common inconsistencies to avoid:
+
+- “ticket” versus “task” used interchangeably without explanation;
+- “session” versus “conversation”;
+- “workspace” versus “repository”;
+- “proactive” versus “automatic”;
+- “report” versus “result” when they refer to the same object.
+
+### 6. AI retrieval verification
+
+Because the documentation includes an AI-readable layer, test whether an AI system can answer:
+
+- What is Fun Harness?
+- Where can a request originate?
+- What is a ticket?
+- What happens to proactive work by default?
+- Where does a result return?
+- Which details are not publicly documented?
+
+A good answer should cite the relevant page and preserve uncertainty. A poor answer may invent setup steps, permissions, or configuration options.
+
+### 7. Independent review
+
+Use a reviewer who did not write the page. The reviewer should check:
+
+- factual accuracy;
+- task completeness;
+- clarity;
+- scope discipline;
+- consistency with the source;
+- whether any important limitation is missing.
+
+The author should not be the only evaluator of their own documentation.
+
+## Evaluation rubric
+
+Score each category from 0 to 2.
+
+| Category | Question | Score |
+| --- | --- | --- |
+| Task fit | Does the page help the stated reader complete the stated task? | |
+| Factual support | Are claims sourced or clearly marked? | |
+| Completeness | Are prerequisites, steps, expected results, and recovery paths present? | |
+| Clarity | Can a new reader understand the page without verbal explanation? | |
+| Consistency | Are terms, UI labels, and links consistent? | |
+| Limitation handling | Are unknowns and unsupported claims stated rather than hidden? | |
+| Retrievability | Can a human or AI system find the relevant answer quickly? | |
+
+## Verdict
+
+- **Accept:** all critical checks pass; no unsupported product claims remain.
+- **Revise:** the page is useful but has specific correctable gaps.
+- **Block:** the page depends on unverified behavior that could mislead users.
+
+## Evidence record
+
+Keep a short record for each release of the documentation.
+
+| Field | Value |
+| --- | --- |
+| Documentation version | 0.1 |
+| Product version | Not published |
+| Platform tested | To validate |
+| Test date | To validate |
+| Tester | To validate |
+| Pages reviewed | To validate |
+| Open issues | First-run setup, connector permissions, privacy details |
+| Verdict | Draft |
+
+## Related pages
+
+- [Sources and version notes](10-sources-and-version-notes.md)
+- [Documentation verification checklist](../templates/documentation-verification-checklist.md)
+- [FAQ and troubleshooting](08-faq-and-troubleshooting.md)
+
+
+---
+
+# Source file: docs/08-faq-and-troubleshooting.md
+
+# FAQ and troubleshooting
+
+## General questions
+
+### Is this the official Fun Harness documentation?
+
+No. This is an independent documentation practice project based on the public Fun Harness website. It is not endorsed by the product owner.
+
+### What is Fun Harness?
+
+Fun Harness is a workspace-oriented agent that accepts requests from GitHub, Feishu, or local conversation, creates isolated tickets, and returns results to the original request location.
+
+### Which platforms are publicly supported?
+
+The public download page lists:
+
+- Windows 10/11 x64;
+- macOS 12+ on Apple silicon or Intel;
+- Linux x64 through AppImage or deb.
+
+Detailed hardware requirements are not published on the public site.
+
+### Does Fun Harness work offline?
+
+The public site describes the product as local-first, but it does not document offline operation. Model calls or connected sources may still require network access. **To validate.**
+
+### Does “data stays on the device” mean no data is transmitted?
+
+The public site uses this phrase, but it does not publish a technical data-flow description. Do not interpret it as a guarantee until model-provider traffic, connector behavior, telemetry, logs, and storage have been verified.
+
+## Request and policy problems
+
+### Why was my request not accepted?
+
+Check the documented conditions:
+
+- Was the request addressed directly to Fun Harness?
+- Did it come from an allowed person?
+- Did the active policy allow the requested action?
+
+The public site states that requests must be direct and come from allowed people.
+
+### Why did proactive work not execute?
+
+Proactive work is recorded by default. The public site says execution is enabled only after a human reviews the proposal.
+
+Open the proposal, check its scope, and approve it only if it matches the intended work.
+
+### Why did Fun Harness ask a question instead of finishing?
+
+The documented behavior is to stop with one clear question when a human decision is needed. Answer the decision point; the ticket may be waiting for that input.
+
+### Why did the agent stop before making a change?
+
+The public philosophy says Fun Harness should stop when design direction is needed rather than turning an unresolved decision into a fact. Check whether the request contains conflicting requirements or an unapproved scope.
+
+## Progress and status problems
+
+### Why am I not receiving progress messages?
+
+Fun Harness is designed to confirm once, stay quiet during work, and appear for a result, decision, or blocker. A lack of intermediate messages is expected behavior.
+
+If you need to inspect progress, open the embedded session card.
+
+### What does “waiting for user” mean?
+
+The session needs a decision or input. Open the conversation or report and answer the single question.
+
+### What does “unread report” mean?
+
+A result is available but has not been opened. Open the report or session card to review it.
+
+### How do I inspect execution details?
+
+Open the embedded session card from the message avatar or status pill. In the execution view, filter by files, commands, images, or tools.
+
+### How do I close the session card?
+
+Use any documented method:
+
+- click the close button;
+- press Escape;
+- click the message again.
+
+## Delivery problems
+
+### Where is the result?
+
+Look in the original request location. The public site says results return as a pull request, comment, or message.
+
+### The result is incomplete. What should I do?
+
+Check whether the ticket is waiting for a decision. If not, reply in the original source with the missing requirement and the evidence that shows the gap.
+
+### The result does not match the request. What should I do?
+
+Do not accept it as complete. Identify the mismatch in observable terms:
+
+- requested outcome;
+- actual outcome;
+- evidence;
+- required correction.
+
+Keep the correction within the same task scope unless the scope itself was wrong.
+
+## Installation problems
+
+### I downloaded the wrong package.
+
+Confirm the operating system and architecture, then download the matching package from the public website. Do not install a package built for another architecture.
+
+### The application does not launch.
+
+The public site does not publish OS-specific troubleshooting. Record:
+
+- platform and version;
+- package type;
+- exact symptom;
+- any error message;
+- whether the issue occurs before or after first launch.
+
+Do not publish a fix until it has been reproduced and verified.
+
+## Documentation problems
+
+### A page contains an unverified claim.
+
+Change the claim to **To validate**, add it to the validation record, and do not present it as tested behavior.
+
+### An AI answer invents setup steps.
+
+Check whether the answer is grounded in the documentation. If the documentation does not contain the step, the AI should say so. Add a clear limitation rather than filling the gap with a guess.
+
+### A link is broken.
+
+Update the link or remove the reference. Do not leave a dead link in a published task guide.
+
+## Escalation record
+
+When reporting a problem, include enough information for another person to reproduce it.
+
+```markdown
+## Summary
+- One-sentence description:
+
+## Environment
+- Platform:
+- Product version:
+- Documentation version:
+- Source:
+
+## Reproduction
+1. Step
+2. Step
+3. Step
+
+## Expected result
+-
+
+## Actual result
+-
+
+## Evidence
+- Screenshot or log:
+- Relevant ticket or session:
+
+## Policy context
+- Allowed initiator:
+- Allowed action:
+- Approval status:
+```
+
+## Related pages
+
+- [Quick start](03-quick-start.md)
+- [Interface guide](05-interface-guide.md)
+- [Verification and acceptance](07-verification-and-acceptance.md)
+
+
+---
+
+# Source file: docs/09-glossary.md
+
+# Glossary
+
+This glossary provides consistent English and Chinese terms for the documentation. Chinese labels are included when they appear on the public interface or help reviewers discuss the product.
+
+| English term | Chinese term | Definition | Status |
+| --- | --- | --- | --- |
+| Fun Harness | — | A workspace-oriented agent that receives requests, creates isolated tickets, and returns results to the original source. | Verified |
+| Workspace | 工作空间 | The project context in which requests are received and organized. | Inferred |
+| Source | 来源 | A request entry point: GitHub, Feishu, or local conversation. | Verified |
+| Request | 请求 | A requirement submitted through an allowed source. | Inferred |
+| Ticket | 工单 | The isolated unit of work with its own session, directory, context, and inputs. | Verified |
+| Session | 会话 | The conversational and execution context associated with a ticket. | Verified |
+| Directory | 目录 | The isolated filesystem working area associated with a ticket. | Verified |
+| Policy | 策略 | Rules that determine who may initiate work and what actions are allowed. | Verified |
+| Proactive work | 主动工作 | Work proposed without a direct request; recorded by default and executed only after review. | Verified |
+| Attention model | 注意力模型 | The communication pattern of confirming once, staying quiet during work, and reporting results, decisions, or blockers. | Verified |
+| Acknowledgment | 已接单 | The initial confirmation that Fun Harness has accepted a request and indicates what it will do. | Verified label |
+| Report | 汇报 | The result returned after work reaches a reviewable state. | Verified label |
+| Delivery | 交付 | Returning a result to the original request location. | Verified |
+| Causal line | 因果线 | A visual connection between related messages. | Verified |
+| Embedded session card | 嵌入式会话卡片 | An expandable card exposing session details inside the current conversation. | Inferred English label |
+| Execution view | 执行 | The session-card view that shows inspectable execution steps. | Verified label |
+| Trace view | 轨迹 | A session-card view for inspecting the work trajectory. | Verified label |
+| Context view | 上下文 | A session-card view for inspecting the ticket's context. | Verified label |
+| Formation/team view | 编队 | A session-card view named on the public site; detailed behavior is not documented. | To validate |
+| Running | 运行中 | The session is executing. | Verified |
+| Unread report | 未读报告 | A result is available and has not been opened. | Verified |
+| Waiting for user | 等待你 / 等待用户 | The session needs a decision or input. | Verified |
+| Idle | 空闲 | No active work is indicated. | Verified |
+| Local-first | 本地优先 | The public site's positioning that data stays on the device; technical scope requires validation. | Verified phrase; meaning to validate |
+| Reviewable | 可评审 | Complete enough for a human to inspect and decide. | Inferred |
+
+## Usage rules
+
+1. Use **ticket** for the unit of work and **task** only when referring to the user's intended outcome.
+2. Use **session** for conversation and execution context; use **directory** for filesystem location.
+3. Use **proactive work** rather than **automatic work** when approval is still required.
+4. Use **report** for the returned result in the interface; use **deliverable** when discussing what a task must produce.
+5. Preserve the public label **编队** until its official English name is confirmed.
+6. Do not translate “local-first” into “offline” or “no network access.”
+
+## Related pages
+
+- [Core concepts](02-core-concepts.md)
+- [Interface guide](05-interface-guide.md)
+- [Sources and version notes](10-sources-and-version-notes.md)
+
+
+---
+
+# Source file: docs/10-sources-and-version-notes.md
+
+# Sources and version notes
+
+## Documentation metadata
+
+| Field | Value |
+| --- | --- |
+| Documentation title | Fun Harness Documentation |
+| Documentation version | 0.1 |
+| Status | Independent teaching reference draft |
+| Last updated | 2026-12-14 |
+| Product version | Not published on the public site |
+| Primary product source | Public Fun Harness website |
+| Structural reference | Learn Harness Engineering |
+| Underlying framework reference | DeepSeek Harness public repository |
+
+## Source register
+
+### S1: Fun Harness public website
+
+URL: <https://u482785-pyaqmtiw3lgrubmu92dnyjdmf4ptbwol-l8z4-5e9eca93.weste.seetacloud.com:8443/#philosophy>
+
+Used for:
+
+- product positioning;
+- philosophy principles;
+- request sources;
+- workflow;
+- ticket isolation;
+- policy and proactive-work behavior;
+- interface layout and status markers;
+- causal lines and embedded session cards;
+- supported platforms and download links;
+- footer statement that Fun Harness is built on DeepSeek Harness.
+
+Access date: 2026-12-14.
+
+### S2: Learn Harness Engineering
+
+URL: <https://walkinglabs.github.io/learn-harness-engineering/en/>
+
+Repository: <https://github.com/walkinglabs/learn-harness-engineering>
+
+Used for:
+
+- documentation architecture;
+- task-based project structure;
+- separation of overview, concepts, protocol, measurement, and submission;
+- templates and verification rubrics;
+- the principle that documentation should be usable by both humans and agents.
+
+This source informs structure and method. It is not evidence for Fun Harness product behavior.
+
+### S3: DeepSeek Harness repository
+
+URL: <https://github.com/deepseek-ai/deepseek-harness>
+
+Used for:
+
+- the public statement that DeepSeek Harness is an open-source agent harness;
+- the “everything is a plugin” architecture description;
+- the fact that DeepSeek Harness is in developer preview;
+- background context for Fun Harness's footer statement.
+
+DeepSeek Harness behavior must not be attributed to Fun Harness unless it is independently verified.
+
+## Claim matrix
+
+| Claim | Status | Source | Notes |
+| --- | --- | --- | --- |
+| Fun Harness is a proactive agent for a workspace. | Verified | S1 | Public positioning. |
+| Requests can come from GitHub, Feishu, or local conversation. | Verified | S1 | Public workflow section. |
+| Each ticket has an independent session and directory. | Verified | S1 | Public workflow section. |
+| Multiple requirements can proceed as parallel tickets. | Verified | S1 | Public workflow and philosophy. |
+| Proactive work is recorded before execution. | Verified | S1 | Public philosophy and workflow. |
+| Policy determines allowed initiators and actions. | Verified | S1 | Public workflow section. |
+| Fun Harness asks one concrete question when a decision is needed. | Verified | S1 | Public attention model and workflow. |
+| Results return to the original request location. | Verified | S1 | Public workflow section. |
+| The interface shows running, unread report, waiting-for-user, and idle states. | Verified | S1 | Public interface section. |
+| The embedded card includes conversation, trace, context, execution, and “编队” views. | Verified | S1 | Detailed behavior of “编队” is not documented. |
+| Windows 10/11 x64, macOS 12+, and Linux x64 are supported. | Verified | S1 | Public download section. |
+| Fun Harness has a public GitHub repository. | Not established | — | No repository link was found on the public site. |
+| Fun Harness works fully offline. | Not established | — | “Local-first” does not prove offline operation. |
+| No data leaves the device. | Not established | — | Requires technical validation of model and connector traffic. |
+| First-run setup uses specific menus or labels. | To validate | — | Not shown in the public material. |
+| Connector permissions are known. | To validate | — | Not documented publicly. |
+| The current product version is known. | To validate | — | No version number is published. |
+
+## Change log
+
+### 0.1 — 2026-12-14
+
+- Created the initial documentation structure.
+- Added product overview, core concepts, quick start, workflow, interface guide, policy guidance, verification process, FAQ, glossary, and source notes.
+- Added request, ticket-summary, and verification templates.
+- Added a compact AI-readable index.
+- Marked unverified installation, configuration, privacy, and version details for validation.
+
+## Maintenance rules
+
+1. Update the source register when a new public source is added.
+2. Record the product version and tested platform before removing **To validate** labels.
+3. Do not use DeepSeek Harness documentation as proof of Fun Harness behavior.
+4. Keep a change log for substantive documentation changes.
+5. Re-check download links and interface labels when the product changes.
+6. Preserve uncertainty when the public information is incomplete.
+
+## Related pages
+
+- [README](../README.md)
+- [Verification and acceptance](07-verification-and-acceptance.md)
+- [Product overview](01-product-overview.md)
+
+
+---
+
+# Source file: templates/documentation-verification-checklist.md
+
+# Documentation verification checklist
+
+Use this checklist before publishing or reviewing a documentation change.
+
+## Scope
+
+- [ ] The target reader is stated.
+- [ ] The task is stated.
+- [ ] The page stays within its intended scope.
+- [ ] Related pages are linked.
+
+## Claims
+
+- [ ] Product claims have a source.
+- [ ] Inferred claims are labeled.
+- [ ] Unknown details are marked for validation.
+- [ ] Marketing language is not presented as a technical guarantee.
+
+## Task usability
+
+- [ ] Prerequisites are listed.
+- [ ] Steps are ordered.
+- [ ] Each step has an action.
+- [ ] Each step has an expected result where useful.
+- [ ] Recovery paths are present for likely failures.
+- [ ] A new reader can complete the task without verbal explanation.
+
+## Interface and platform
+
+- [ ] UI labels match the tested version.
+- [ ] Screenshots are current.
+- [ ] Screenshots contain no private data.
+- [ ] Platform-specific claims are tested or labeled.
+- [ ] Product version and test date are recorded.
+
+## Language and terminology
+
+- [ ] Terminology matches the glossary.
+- [ ] Headings are descriptive and task-oriented.
+- [ ] Paragraphs are self-contained.
+- [ ] Warnings and limitations are separated from steps.
+- [ ] The page is readable without the AI-readable layer.
+
+## Links and retrieval
+
+- [ ] Internal links resolve.
+- [ ] Anchors match headings.
+- [ ] External links open.
+- [ ] Download links match the intended platform.
+- [ ] The AI-readable index includes the page.
+- [ ] An AI can answer key questions without inventing missing details.
+
+## Review
+
+- [ ] An independent reviewer checked the page.
+- [ ] Review findings are resolved or recorded.
+- [ ] The source and version notes are updated.
+- [ ] The change log is updated.
+
+## Verdict
+
+- Accept
+- Revise
+- Block
+
+## Evidence
+
+- Reviewer:
+- Date:
+- Platform:
+- Product version:
+- Notes:
+
+
+---
+
+# Source file: templates/request-template.md
+
+# Request template
+
+Use this template to write a concrete request for Fun Harness. It is an author-created practice template, not an official product template.
+
+## Context
+
+- Workspace or repository:
+- Relevant file, issue, or location:
+- Source where the request is submitted:
+
+## Desired outcome
+
+Describe what should be true when the task is complete.
+
+## Constraints
+
+List what must not change.
+
+## Evidence
+
+State how the result should be verified.
+
+## Scope
+
+- In scope:
+- Out of scope:
+
+## Human decision points
+
+List any decision that requires human input before work can proceed.
+
+## Example
+
+> In the documentation repository, update the Quick Start so that every step includes an expected result and a recovery note. Do not change product claims. Verify that all steps have an action, an expected result, and a recovery note.
+
+
+---
+
+# Source file: templates/ticket-summary-template.md
+
+# Ticket summary template
+
+Use this template to summarize a Fun Harness ticket for review or handoff. It is an author-created practice template.
+
+## Ticket identity
+
+- Ticket or session:
+- Source:
+- Workspace:
+- Requested by:
+- Date:
+
+## Request
+
+- Original request:
+- Desired outcome:
+
+## Policy context
+
+- Allowed initiator:
+- Allowed action:
+- Approval required:
+- Approval status:
+
+## Work performed
+
+- Files or systems touched:
+- Main changes:
+- Commands or tools used:
+
+## Verification
+
+- Checks run:
+- Results:
+- Evidence links:
+
+## Result
+
+- Deliverable:
+- Delivery location:
+- Current status:
+
+## Open issues
+
+- Blocker:
+- Decision needed:
+- Risk:
+
+## Next step
+
+- Owner:
+- Action:
+- Completion criterion:

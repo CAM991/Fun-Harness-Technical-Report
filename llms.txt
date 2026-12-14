@@ -1,0 +1,32 @@
+# Fun Harness Documentation
+
+> Independent documentation practice project; not official vendor documentation.
+
+Fun Harness is a workspace-oriented agent that accepts requests from GitHub, Feishu, or local conversation, creates isolated tickets, and returns results to the original request location.
+
+## Documentation map
+
+- [Product overview](README.md): positioning, audience, use cases, platforms, limitations
+- [Core concepts](docs/01-product-overview.md): workspace, source, ticket, session, policy, proactive work
+- [Quick start](docs/03-quick-start.md): download, first request, execution inspection, delivery
+- [Workflow](docs/04-workflow.md): request-to-delivery flow and decision points
+- [Interface guide](docs/05-interface-guide.md): layout, statuses, session card, execution filters, causal lines
+- [Policy and approval](docs/06-policy-and-approval.md): permission boundaries and proactive review
+- [Verification and acceptance](docs/07-verification-and-acceptance.md): documentation QA and evidence
+- [FAQ and troubleshooting](docs/08-faq-and-troubleshooting.md): common questions and recovery
+- [Glossary](docs/09-glossary.md): consistent English-Chinese terminology
+- [Sources and version notes](docs/10-sources-and-version-notes.md): claim status, sources, change log
+
+## Key facts
+
+- Public sources: GitHub, Feishu, local conversation.
+- Each ticket has an independent session and directory.
+- Proactive work is recorded by default and executed only after review.
+- Policy determines allowed initiators and actions.
+- Results return to the original request location.
+- Public platforms: Windows 10/11 x64, macOS 12+ Apple silicon/Intel, Linux x64 AppImage/deb.
+- Product version, first-run setup, connector permissions, and privacy data flow require validation.
+
+## Full text
+
+See [llms-full.txt](llms-full.txt) for concatenated documentation content.
